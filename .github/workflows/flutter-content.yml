@@ -1,0 +1,113 @@
+name: Flutter tests and social assets
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'day*/**'
+      - 'ci/**'
+      - '.github/workflows/flutter-content.yml'
+  workflow_dispatch:
+    inputs:
+      day:
+        description: 'Example directory (blank = all examples)'
+        required: false
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  select:
+    runs-on: ubuntu-latest
+    outputs:
+      matrix: ${{ steps.select.outputs.matrix }}
+      count: ${{ steps.select.outputs.count }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - id: select
+        env:
+          EVENT: ${{ github.event_name }}
+          BEFORE: ${{ github.event.before }}
+          REQUESTED: ${{ inputs.day }}
+        run: python3 ci/select_days.py
+
+  verify:
+    needs: select
+    if: needs.select.outputs.count != '0'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      max-parallel: 4
+      matrix:
+        day: ${{ fromJSON(needs.select.outputs.matrix) }}
+    env:
+      DAY: ${{ matrix.day }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Prepare output
+        run: |
+          mkdir -p "$RUNNER_TEMP/social"
+          flutter --version | tee "$RUNNER_TEMP/social/sdk-version.txt"
+          if [[ -f "$DAY/post.md" ]]; then cp "$DAY/post.md" "$RUNNER_TEMP/social/post.md"; fi
+      - name: Analyze and test
+        working-directory: ${{ matrix.day }}
+        shell: bash
+        run: |
+          set -o pipefail
+          flutter pub get
+          dart format --output=none lib test | tee "$RUNNER_TEMP/social/format-report.txt"
+          flutter analyze --no-pub | tee "$RUNNER_TEMP/social/analyze-report.txt"
+          flutter test --no-pub --coverage --reporter expanded | tee "$RUNNER_TEMP/social/test-report.txt"
+          cp coverage/lcov.info "$RUNNER_TEMP/social/lcov.info"
+      - name: Install capture tools
+        if: hashFiles(format('{0}/capture.py', matrix.day)) != ''
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y ffmpeg fonts-noto-cjk
+          python -m pip install -r ci/requirements.txt
+          python -m playwright install --with-deps chromium
+      - name: Build Flutter Web demo
+        if: hashFiles(format('{0}/capture.py', matrix.day)) != ''
+        working-directory: ${{ matrix.day }}
+        run: |
+          mkdir -p web
+          if [[ ! -f web/index.html ]]; then
+            cp "$GITHUB_WORKSPACE/ci/web-index.html" web/index.html
+          fi
+          flutter build web --release --no-web-resources-cdn --dart-define=DEMO_CAPTURE=true
+      - name: Capture real browser demo
+        if: hashFiles(format('{0}/capture.py', matrix.day)) != ''
+        shell: bash
+        run: |
+          set -euo pipefail
+          python -m http.server 8765 --bind 127.0.0.1 --directory "$DAY/build/web" > "$RUNNER_TEMP/http.log" 2>&1 &
+          server_pid=$!
+          trap 'kill "$server_pid" 2>/dev/null || true' EXIT
+          for attempt in {1..30}; do
+            if curl -fsS http://127.0.0.1:8765/ >/dev/null; then break; fi
+            sleep 1
+          done
+          curl -fsS http://127.0.0.1:8765/ >/dev/null
+          PYTHONPATH="$GITHUB_WORKSPACE" python "$DAY/capture.py" --url http://127.0.0.1:8765/ --out "$RUNNER_TEMP/social"
+      - name: Upload reports and social assets
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.day }}-assets
+          path: ${{ runner.temp }}/social/
+          retention-days: 30
+          if-no-files-found: warn

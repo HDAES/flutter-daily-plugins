@@ -16,3 +16,16 @@
 ## 计划
 
 Day 001–020：实用技巧；021–040：UI 组件；041–060：动画交互；061–080：性能与 Dart；081–100：项目实战。
+
+
+## 云端测试与 X 分享素材
+
+[![Flutter CI](https://github.com/HDAES/flutter-daily-plugins/actions/workflows/flutter-content.yml/badge.svg)](https://github.com/HDAES/flutter-daily-plugins/actions/workflows/flutter-content.yml)
+
+推送 main 后自动检测有变化的日更目录；共享 CI 修改时测试全部示例。也可在 [Actions](https://github.com/HDAES/flutter-daily-plugins/actions/workflows/flutter-content.yml) 手动运行（day 留空表示全部）。
+
+每个日更示例先运行 flutter analyze 和 flutter test。格式报告仅作提示。若包含 capture.py，则进一步编译 Flutter Web，并通过真实 Chromium 自动化操作生成 code.png、initial.png、loading.png、preview.png、demo.gif、demo.mp4 及浏览器测试报告。post.md 为分享文案。
+
+运行完成后，在对应 Actions run 页面底部 Artifacts 下载 `dayXXX_*-assets`（保留 30 天）。未通过测试或录制失败的运行不会标记为成功；部分报告可能仍可下载。没有 capture.py 的项目仅运行测试，适合原生平台专属主题。
+
+下一篇需增加独立 pubspec.yaml、lib/、test/，可选 capture.py 和 post.md。capture.py 可复用 ci/capture_utils.py。

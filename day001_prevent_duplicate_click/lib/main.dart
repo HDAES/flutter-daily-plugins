@@ -1,8 +1,14 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/semantics.dart';
 
 import 'async_action_button.dart';
 
-void main() => runApp(const DemoApp());
+void main() {
+  runApp(const DemoApp());
+  if (const bool.fromEnvironment('DEMO_CAPTURE')) {
+    SemanticsBinding.instance.ensureSemantics();
+  }
+}
 
 class DemoApp extends StatelessWidget {
   const DemoApp({super.key});
@@ -54,21 +60,27 @@ class _DemoPageState extends State<DemoPage> {
                 style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
               ),
               const SizedBox(height: 12),
-              Text('请求次数 / Requests: $_requests'),
+              Semantics(
+                identifier: 'request-count-$_requests',
+                child: Text('请求次数 / Requests: $_requests'),
+              ),
               const SizedBox(height: 12),
               const Text('连续点击，观察请求次数与 Loading 状态。'),
               const SizedBox(height: 24),
               SizedBox(
                 width: 180,
-                child: AsyncActionButton(
-                  onPressed: _submit,
-                  onError: (error, _) {
-                    if (!mounted) return;
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      SnackBar(content: Text('提交失败: $error')),
-                    );
-                  },
-                  child: const Text('提交 / Submit'),
+                child: Semantics(
+                  identifier: 'submit-button',
+                  child: AsyncActionButton(
+                    onPressed: _submit,
+                    onError: (error, _) {
+                      if (!mounted) return;
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        SnackBar(content: Text('提交失败: $error')),
+                      );
+                    },
+                    child: const Text('提交 / Submit'),
+                  ),
                 ),
               ),
             ],
