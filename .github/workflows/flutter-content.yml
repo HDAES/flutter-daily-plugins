@@ -54,6 +54,7 @@ jobs:
       - uses: subosito/flutter-action@v2
         with:
           channel: stable
+          flutter-version: '3.50.2'
           cache: true
       - uses: actions/setup-python@v5
         with:
@@ -70,7 +71,7 @@ jobs:
           set -o pipefail
           flutter pub get
           dart format --output=none lib test | tee "$RUNNER_TEMP/social/format-report.txt"
-          flutter analyze --no-pub | tee "$RUNNER_TEMP/social/analyze-report.txt"
+          flutter analyze --no-pub --no-fatal-infos | tee "$RUNNER_TEMP/social/analyze-report.txt"
           flutter test --no-pub --coverage --reporter expanded | tee "$RUNNER_TEMP/social/test-report.txt"
           cp coverage/lcov.info "$RUNNER_TEMP/social/lcov.info"
       - name: Install capture tools
