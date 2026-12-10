@@ -7,6 +7,7 @@
 | Day | 主题 / Topic | 示例 / Example |
 | --- | --- | --- |
 | 001 | 防止按钮重复点击 / Prevent duplicate submissions | [Day 001](day001_prevent_duplicate_click/README.md) |
+| 002 | 点击空白区域收起键盘 / Dismiss keyboard on background tap | [Day 002](day002_dismiss_keyboard/README.md) |
 
 ## 运行环境
 
