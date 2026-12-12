@@ -12,6 +12,8 @@ Widget host(String text, {ValueChanged<bool>? onResult}) => MaterialApp(
     );
 
 void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+  final buttonFinder = find.byWidgetPredicate((widget) => widget is FilledButton);
   final messenger =
       TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
 
@@ -27,7 +29,7 @@ void main() {
       return null;
     });
     await tester.pumpWidget(host('FLUTTER-004', onResult: (ok) => result = ok));
-    await tester.tap(find.byType(FilledButton));
+    await tester.tap(buttonFinder);
     await tester.pumpAndSettle();
     expect(data, {'text': 'FLUTTER-004'});
     expect(result, isTrue);
@@ -43,17 +45,17 @@ void main() {
       return null;
     });
     await tester.pumpWidget(host('example', onResult: (ok) => result = ok));
-    await tester.tap(find.byType(FilledButton));
+    await tester.tap(buttonFinder);
     await tester.pumpAndSettle();
     expect(result, isFalse);
     expect(find.text('复制失败 / Copy failed'), findsOneWidget);
-    expect(tester.widget<FilledButton>(find.byType(FilledButton)).onPressed,
+    expect(tester.widget<FilledButton>(buttonFinder).onPressed,
         isNotNull);
   });
 
   testWidgets('empty text disables copy', (tester) async {
     await tester.pumpWidget(host(''));
-    expect(tester.widget<FilledButton>(find.byType(FilledButton)).onPressed,
+    expect(tester.widget<FilledButton>(buttonFinder).onPressed,
         isNull);
   });
 
@@ -68,7 +70,7 @@ void main() {
       return Future<Object?>.value(null);
     });
     await tester.pumpWidget(host('example'));
-    final button = find.byType(FilledButton);
+    final button = buttonFinder;
     await tester.tap(button);
     await tester.tap(button);
     await tester.pump();
@@ -87,7 +89,7 @@ void main() {
       return Future<Object?>.value(null);
     });
     await tester.pumpWidget(host('example', onResult: (_) => callbacks++));
-    await tester.tap(find.byType(FilledButton));
+    await tester.tap(buttonFinder);
     await tester.pump();
     await tester.pumpWidget(const SizedBox.shrink());
     gate.complete(null);
