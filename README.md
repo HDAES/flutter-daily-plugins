@@ -9,6 +9,7 @@
 | 001 | 防止按钮重复点击 / Prevent duplicate submissions | [Day 001](day001_prevent_duplicate_click/README.md) |
 | 002 | 点击空白区域收起键盘 / Dismiss keyboard on background tap | [Day 002](day002_dismiss_keyboard/README.md) |
 | 003 | 搜索输入框防抖 / Debounced search | [Day 003](day003_search_debounce/README.md) |
+| 004 | 一键复制文本与剪贴板 / Copy to clipboard | [Day 004](day004_copy_clipboard/README.md) |
 
 ## 运行环境
 
