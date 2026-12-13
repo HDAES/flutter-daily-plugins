@@ -10,6 +10,7 @@
 | 002 | 点击空白区域收起键盘 / Dismiss keyboard on background tap | [Day 002](day002_dismiss_keyboard/README.md) |
 | 003 | 搜索输入框防抖 / Debounced search | [Day 003](day003_search_debounce/README.md) |
 | 004 | 一键复制文本与剪贴板 / Copy to clipboard | [Day 004](day004_copy_clipboard/README.md) |
+| 005 | 验证码倒计时 / Verification code countdown | [Day 005](day005_verification_countdown/README.md) |
 
 ## 运行环境
 
