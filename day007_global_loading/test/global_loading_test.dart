@@ -65,18 +65,27 @@ void main() {
         ),
       ),
     ));
+    final loadingBarrier = find.byWidgetPredicate(
+      (widget) =>
+          widget is ModalBarrier &&
+          !widget.dismissible &&
+          widget.color == Colors.black54,
+      description: 'global loading barrier',
+    );
+    expect(loadingBarrier, findsNothing);
     final button = find.text('Tap');
     final position = tester.getCenter(button);
     final work = loading.run(() => gate.future);
     await tester.pump();
     expect(find.byType(CircularProgressIndicator), findsOneWidget);
-    expect(find.byType(ModalBarrier), findsOneWidget);
+    expect(loadingBarrier, findsOneWidget);
     await tester.tapAt(position);
     expect(taps, 0);
     gate.complete();
     await work;
     await tester.pumpAndSettle();
     expect(find.byType(CircularProgressIndicator), findsNothing);
+    expect(loadingBarrier, findsNothing);
     await tester.tap(button);
     expect(taps, 1);
     await tester.pumpWidget(const SizedBox.shrink());
