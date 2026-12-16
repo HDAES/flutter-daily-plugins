@@ -13,6 +13,7 @@
 | 005 | 验证码倒计时 / Verification code countdown | [Day 005](day005_verification_countdown/README.md) |
 | 006 | 全局 Toast 消息提示 / Global floating SnackBar | [Day 006](day006_global_toast/README.md) |
 | 007 | 全局 Loading 加载弹窗 / Global loading overlay | [Day 007](day007_global_loading/README.md) |
+| 008 | 全局异常处理 / Global error reporting | [Day 008](day008_global_error/README.md) |
 
 ## 运行环境
 
