@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:ui';
 
 import 'package:day008_global_error/global_error.dart';
@@ -69,6 +70,22 @@ void main() {
       FlutterError.onError = previous;
       dispatcher.onError = previousAsync;
     }
+  });
+
+  test('guarded zone reports a genuinely unhandled Future error', () async {
+    final error = StateError('unhandled future');
+    final reported = Completer<(Object, StackTrace, String)>();
+    runWithErrorZone((e, s, origin) {
+      reported.complete((e, s, origin));
+    }, () {
+      unawaited(Future<void>(() => throw error));
+    });
+    final (received, stack, source) = await reported.future.timeout(
+      const Duration(seconds: 5),
+    );
+    expect(received, same(error));
+    expect(stack.toString(), isNotEmpty);
+    expect(source, 'Async');
   });
 
   testWidgets('report updates count and source in demo', (tester) async {
