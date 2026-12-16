@@ -21,12 +21,14 @@ class ErrorLog extends ChangeNotifier {
 final errorLog = ErrorLog();
 
 void main() {
-  WidgetsFlutterBinding.ensureInitialized();
-  installGlobalErrorHandlers(errorLog.report);
-  runApp(DemoApp(log: errorLog));
-  if (const bool.fromEnvironment('DEMO_CAPTURE')) {
-    SemanticsBinding.instance.ensureSemantics();
-  }
+  runWithErrorZone(errorLog.report, () {
+    WidgetsFlutterBinding.ensureInitialized();
+    installGlobalErrorHandlers(errorLog.report);
+    runApp(DemoApp(log: errorLog));
+    if (const bool.fromEnvironment('DEMO_CAPTURE')) {
+      SemanticsBinding.instance.ensureSemantics();
+    }
+  });
 }
 
 class DemoApp extends StatelessWidget {
