@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:ui';
 
 import 'package:flutter/foundation.dart';
@@ -23,4 +24,13 @@ void installGlobalErrorHandlers(ErrorReporter report) {
     report(error, stack, 'Async');
     return true;
   };
+}
+
+/// Run startup and application callbacks in a guarded Dart error zone.
+/// Initialize the Flutter binding and call runApp inside [body].
+void runWithErrorZone(ErrorReporter report, VoidCallback body) {
+  runZonedGuarded<void>(
+    body,
+    (error, stack) => report(error, stack, 'Async'),
+  );
 }
