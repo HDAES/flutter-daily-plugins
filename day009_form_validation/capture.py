@@ -57,11 +57,26 @@ with tempfile.TemporaryDirectory() as temp, sync_playwright() as p:
                     time.sleep(delay)
                 snapshot()
 
-        def enter(identifier, value, replace=False):
+        # Flutter Web may replace the active editor after a pointer event.
+        # Follow focus into shadow roots and verify the actual keyboard input.
+        editor_ready = """expected => {
+            let editor = document.activeElement;
+            while (editor?.shadowRoot?.activeElement) {
+                editor = editor.shadowRoot.activeElement;
+            }
+            return !!editor?.matches('input, textarea') && editor.value === expected;
+        }"""
+
+        def enter(identifier, value, previous=""):
             click(identifier, field=True)
-            if replace:
+            capture(0.25)
+            page.wait_for_function(editor_ready, arg=previous, timeout=5000)
+            if previous:
                 page.keyboard.press("Control+A")
+                page.keyboard.press("Backspace")
+                page.wait_for_function(editor_ready, arg="", timeout=5000)
             page.keyboard.type(value, delay=45)
+            page.wait_for_function(editor_ready, arg=value, timeout=5000)
             snapshot()
 
         wait("form-Ready", 90000)
@@ -85,7 +100,7 @@ with tempfile.TemporaryDirectory() as temp, sync_playwright() as p:
         page.wait_for_timeout(300)
         page.screenshot(path=str(out / "invalid-email.png"))
         capture(1)
-        enter("email-input", "demo@example.com", replace=True)
+        enter("email-input", "demo@example.com", previous="invalid")
         click("submit-form")
         wait("form-Valid")
         wait("submissions-1")
@@ -98,5 +113,9 @@ with tempfile.TemporaryDirectory() as temp, sync_playwright() as p:
             "PASS: Real Chromium clicks rejected empty and malformed form input; "
             "typing corrected values permitted exactly one local simulated submission. "
             "No network submission.\n", encoding="utf-8")
+    except Exception:
+        if "page" in locals() and not page.is_closed():
+            page.screenshot(path=str(out / "capture-failure.png"))
+        raise
     finally:
         browser.close()
