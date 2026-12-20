@@ -49,7 +49,10 @@ class _DemoPageState extends State<DemoPage> {
   }
 
   void _load(DemoResult result) {
-    setState(() => _future = _fetch(result));
+    final next = _fetch(result);
+    setState(() {
+      _future = next;
+    });
   }
 
   Widget _button(DemoResult result, String text) => Semantics(
