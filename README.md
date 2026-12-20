@@ -17,6 +17,7 @@
 | 009 | 表单输入校验 / Form validation | [Day 009](day009_form_validation/README.md) |
 | 010 | 双击返回退出应用 / Double back to exit | [Day 010](day010_double_back_exit/README.md) |
 | 011 | 列表分页与加载更多 / List pagination and load more | [Day 011](day011_list_pagination/README.md) |
+| 012 | 空数据与异常状态封装 / Async list states | [Day 012](day012_empty_error_state/README.md) |
 
 ## 运行环境
 
