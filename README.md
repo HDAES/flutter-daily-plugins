@@ -19,6 +19,7 @@
 | 011 | 列表分页与加载更多 / List pagination and load more | [Day 011](day011_list_pagination/README.md) |
 | 012 | 空数据与异常状态封装 / Async list states | [Day 012](day012_empty_error_state/README.md) |
 | 013 | 下拉刷新与列表数据重置 / Pull to refresh and reset pagination | [Day 013](day013_pull_to_refresh/README.md) |
+| 014 | 网络请求超时与重试机制 / Request timeout and retry | [Day 014](day014_request_retry/README.md) |
 
 ## 运行环境
 

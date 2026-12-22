@@ -1,0 +1,14 @@
+name: day014_request_retry
+description: Flutter daily tip 014 - request timeout and exponential backoff.
+publish_to: 'none'
+version: 1.0.0+1
+environment:
+  sdk: '>=3.3.0 <4.0.0'
+dependencies:
+  flutter:
+    sdk: flutter
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+flutter:
+  uses-material-design: true
