@@ -20,6 +20,7 @@
 | 012 | 空数据与异常状态封装 / Async list states | [Day 012](day012_empty_error_state/README.md) |
 | 013 | 下拉刷新与列表数据重置 / Pull to refresh and reset pagination | [Day 013](day013_pull_to_refresh/README.md) |
 | 014 | 网络请求超时与重试机制 / Request timeout and retry | [Day 014](day014_request_retry/README.md) |
+| 015 | 本地数据缓存封装 / Persistent local cache with TTL | [Day 015](day015_local_cache/README.md) |
 
 ## 运行环境
 
