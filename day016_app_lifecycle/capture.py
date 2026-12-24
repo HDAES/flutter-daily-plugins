@@ -1,15 +1,22 @@
 """Capture actual Chromium tab switching and verify Flutter lifecycle history."""
 import argparse
+import os
+import sys
 from pathlib import Path
 import tempfile
 import time
-from playwright.sync_api import sync_playwright
+from playwright.sync_api import expect, sync_playwright
 from ci.capture_utils import code_card, encode_video
 
 parser = argparse.ArgumentParser()
 parser.add_argument("--url", required=True)
 parser.add_argument("--out", required=True, type=Path)
 args = parser.parse_args()
+# Headless shell does not reliably hide background tabs. Use the full
+# Chromium browser on the runner's virtual display for this demo only.
+if sys.platform == "linux" and not os.environ.get("DISPLAY"):
+    os.execvp("xvfb-run", ["xvfb-run", "-a", sys.executable, *sys.argv])
+
 out = args.out.resolve()
 out.mkdir(parents=True, exist_ok=True)
 code = """late final AppLifecycleListener listener;
@@ -35,11 +42,14 @@ void dispose() {
 }"""
 with tempfile.TemporaryDirectory() as temp, sync_playwright() as p:
     frames = Path(temp)
-    browser = p.chromium.launch(args=["--disable-dev-shm-usage"])
+    browser = p.chromium.launch(headless=False, args=["--disable-dev-shm-usage"])
     try:
         code_card(browser, title="App 生命周期监听", day="016", code=code, out=out / "code.png")
         context = browser.new_context(viewport={"width": 540, "height": 960}, device_scale_factor=1)
         page = context.new_page()
+        # Playwright normally keeps pages focused for automation.
+        session = context.new_cdp_session(page)
+        session.send("Emulation.setFocusEmulationEnabled", {"enabled": False})
         page.on("pageerror", lambda error: print("Browser error:", error))
         page.goto(args.url, wait_until="networkidle")
         page.bring_to_front()
@@ -74,18 +84,23 @@ with tempfile.TemporaryDirectory() as temp, sync_playwright() as p:
         <h2>Another browser tab</h2><p>The Flutter demo is now in a different tab.</p>
         <p>Switching back will show the observed lifecycle history.</p></body>""")
         other.bring_to_front()
-        page.wait_for_function("document.hidden || !document.hasFocus()", timeout=15000)
+        # A hidden tab can suspend requestAnimationFrame; poll from Python.
+        deadline = time.monotonic() + 15
+        while not page.evaluate("document.hidden || !document.hasFocus()"):
+            if time.monotonic() >= deadline:
+                raise RuntimeError("Flutter tab remained visible and focused")
+            time.sleep(0.1)
         other.screenshot(path=str(out / "loading.png"))
         capture(other, 1.5)
 
         page.bring_to_front()
         page.wait_for_function("!document.hidden && document.hasFocus()", timeout=15000)
         page.locator('[flt-semantics-identifier="state-resumed"]').wait_for(state="attached", timeout=15000)
-        page.wait_for_function(
-            """before => [...document.querySelectorAll('[flt-semantics-identifier^="resume-"]')]
-            .some(el => Number(el.getAttribute('flt-semantics-identifier').split('-').pop()) > before)""",
-            arg=before, timeout=15000)
+        # Locators also search Flutter's open shadow DOM.
+        expect(page.locator(f'[flt-semantics-identifier="resume-{before}"]')).to_have_count(
+            0, timeout=15000)
         after = counter("resume")
+        assert after > before, (before, after)
         assert counter("events") >= before_events + 2
         history = page.locator('[flt-semantics-identifier^="history-"]').evaluate_all(
             "(nodes) => nodes.map(n => n.getAttribute('flt-semantics-identifier'))")
