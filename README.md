@@ -22,6 +22,7 @@
 | 014 | 网络请求超时与重试机制 / Request timeout and retry | [Day 014](day014_request_retry/README.md) |
 | 015 | 本地数据缓存封装 / Persistent local cache with TTL | [Day 015](day015_local_cache/README.md) |
 | 016 | App 生命周期监听 / App lifecycle listener | [Day 016](day016_app_lifecycle/README.md) |
+| 017 | 全局主题与深色模式切换 / Global theme and dark mode | [Day 017](day017_theme_mode/README.md) |
 
 ## 运行环境
 
