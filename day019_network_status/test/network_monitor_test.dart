@@ -6,7 +6,12 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 class FakeSource implements NetworkSource {
-  final controller = StreamController<LinkStatus>(sync: true);
+  FakeSource({bool broadcast = false})
+      : controller = broadcast
+            ? StreamController<LinkStatus>.broadcast(sync: true)
+            : StreamController<LinkStatus>(sync: true);
+
+  final StreamController<LinkStatus> controller;
   final pending = <Completer<LinkStatus>>[];
 
   @override
@@ -77,7 +82,9 @@ void main() {
 
   testWidgets('offline banner preserves content and disappears on recovery',
       (tester) async {
-    final source = FakeSource();
+    // Use a broadcast event source for the UI test. After the last listener
+    // cancels, closing it does not depend on a single-subscription done event.
+    final source = FakeSource(broadcast: true);
     await tester.pumpWidget(DemoApp(source: source));
     source.pending.single.complete(LinkStatus.available);
     await tester.pumpAndSettle();
