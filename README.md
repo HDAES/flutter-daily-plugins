@@ -24,6 +24,7 @@
 | 016 | App 生命周期监听 / App lifecycle listener | [Day 016](day016_app_lifecycle/README.md) |
 | 017 | 全局主题与深色模式切换 / Global theme and dark mode | [Day 017](day017_theme_mode/README.md) |
 | 018 | 路由参数传递与结果回调 / Typed route arguments and results | [Day 018](day018_route_result/README.md) |
+| 019 | 网络连接状态与离线提示 / Network status and offline banner | [Day 019](day019_network_status/README.md) |
 
 ## 运行环境
 

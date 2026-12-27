@@ -1,0 +1,16 @@
+name: day019_network_status
+description: Flutter daily tip 019 - network status and offline banner.
+publish_to: 'none'
+version: 1.0.0+1
+environment:
+  sdk: '>=3.4.0 <4.0.0'
+dependencies:
+  flutter:
+    sdk: flutter
+  connectivity_plus: 7.3.2
+  web: 1.1.1
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+flutter:
+  uses-material-design: true
