@@ -92,8 +92,19 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Network available'), findsOneWidget);
     expect(find.text('Offline'), findsNothing);
+    expect(find.text('No network connection. Showing cached content.'),
+        findsNothing);
+    expect(find.text('Flutter daily tips'), findsOneWidget);
     await tester.pumpWidget(const SizedBox.shrink());
     expect(source.controller.hasListener, isFalse);
-    await source.controller.close();
+
+    // Widget tests run in FakeAsync. Drive cleanup microtasks with pump
+    // rather than waiting indefinitely for the controller's done future.
+    var closed = false;
+    unawaited(source.controller.close().then<void>((_) {
+      closed = true;
+    }));
+    await tester.pump();
+    expect(closed, isTrue, reason: 'The fake network stream must close');
   });
 }
