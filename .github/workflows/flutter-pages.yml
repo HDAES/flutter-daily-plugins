@@ -1,0 +1,68 @@
+name: Flutter Daily Pages — Day 021 check
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'README.md'
+      - 'day*/**'
+      - 'ci/web-index.html'
+      - 'ci/requirements.txt'
+      - 'pages/**'
+      - '.github/workflows/flutter-pages.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: flutter-daily-pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: '3.50.2'
+          cache: true
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install browser and run catalog tests
+        run: |
+          flutter --version
+          python -m pip install -r ci/requirements.txt
+          python -m playwright install --with-deps chromium
+          python -m unittest discover -s pages -p 'test_*.py' -v
+      - name: Assemble and test the site at the Pages base path
+        id: assemble
+        env:
+          PAGES_SCREENSHOTS: ${{ runner.temp }}/pages-screenshots
+        shell: bash
+        run: |
+          set -euo pipefail
+          python -u pages/build.py --primary-only --out "$RUNNER_TEMP/flutter-pages" --base-path "/${GITHUB_REPOSITORY#*/}"
+      - name: Keep viewport screenshots for review
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: pages-layout
+          path: ${{ runner.temp }}/pages-screenshots/
+          retention-days: 7
+          if-no-files-found: ignore
+      - name: Save the Day 021 check build without deploying
+        uses: actions/upload-artifact@v4
+        with:
+          name: day021-pages-check
+          path: ${{ steps.assemble.outputs.site }}
+          retention-days: 3
+          if-no-files-found: error

@@ -1,0 +1,107 @@
+{
+  "day001_prevent_duplicate_click": {
+    "category": "表单输入",
+    "hint": "快速连点提交，观察两秒内实际发起了几次请求。",
+    "web": true
+  },
+  "day002_dismiss_keyboard": {
+    "category": "表单输入",
+    "hint": "输入一段文字，再点空白处。桌面端可观察焦点变化，软键盘请用手机验证。",
+    "web": true
+  },
+  "day003_search_debounce": {
+    "category": "表单输入",
+    "hint": "连续输入关键词，停下 800 毫秒后再触发一次模拟搜索。",
+    "web": true
+  },
+  "day004_copy_clipboard": {
+    "category": "系统能力",
+    "hint": "点击复制后粘贴核对。需要 HTTPS 或 localhost，并受浏览器剪贴板权限限制。",
+    "web": true
+  },
+  "day005_verification_countdown": {
+    "category": "表单输入",
+    "hint": "点击发送，观察四秒冷却和按钮恢复。不会发送真实短信。",
+    "web": true
+  },
+  "day006_global_toast": {
+    "category": "界面组件",
+    "hint": "用全局 SnackBar 显示应用内提示，换个页面也能触发。",
+    "web": true
+  },
+  "day007_global_loading": {
+    "category": "界面组件",
+    "hint": "模拟成功和失败两种请求，观察加载遮罩何时消失。",
+    "web": true
+  },
+  "day008_global_error": {
+    "category": "应用架构",
+    "hint": "触发框架和异步异常，查看统一上报的来源与计数。",
+    "web": true
+  },
+  "day009_form_validation": {
+    "category": "表单输入",
+    "hint": "试试空值、错误邮箱和合法输入，观察表单如何提示。请使用虚构数据。",
+    "web": true
+  },
+  "day010_double_back_exit": {
+    "category": "系统能力",
+    "hint": "两秒内点两次 Try back 模拟 Android 返回。浏览器标签页不会关闭。",
+    "web": true
+  },
+  "day011_list_pagination": {
+    "category": "列表交互",
+    "hint": "滚动到列表底部，第二页首次加载会失败，试试重试。",
+    "web": true
+  },
+  "day012_empty_error_state": {
+    "category": "列表交互",
+    "hint": "切换加载、空列表、失败和有数据四种状态，体验重试流程。",
+    "web": true
+  },
+  "day013_pull_to_refresh": {
+    "category": "列表交互",
+    "hint": "下拉重置分页，观察刷新前的旧请求如何被忽略。桌面可点 Refresh。",
+    "web": true
+  },
+  "day014_request_retry": {
+    "category": "数据与网络",
+    "hint": "模拟连续超时，对比第三次请求成功和达到重试上限的结果。",
+    "web": true
+  },
+  "day015_local_cache": {
+    "category": "数据与网络",
+    "hint": "保存后刷新页面，再模拟过期读取。浏览器需允许本地存储，请勿写入敏感信息。",
+    "web": true
+  },
+  "day016_app_lifecycle": {
+    "category": "系统能力",
+    "hint": "切换标签页再回来，查看生命周期记录。移动端暂停和销毁需真机验证。",
+    "web": true
+  },
+  "day017_theme_mode": {
+    "category": "界面组件",
+    "hint": "切换浅色、深色和跟随系统，看看新页面如何继承主题。",
+    "web": true
+  },
+  "day018_route_result": {
+    "category": "应用架构",
+    "hint": "进入配送方式选择页，比较确认和取消返回的结果。",
+    "web": true
+  },
+  "day019_network_status": {
+    "category": "数据与网络",
+    "hint": "切换浏览器离线模式，观察提示条。联网标记无法保证接口可用。",
+    "web": true
+  },
+  "day020_localization": {
+    "category": "应用架构",
+    "hint": "切换英文、西班牙文或跟随系统，查看应用文案与内置控件的变化。",
+    "web": true
+  },
+  "day021_app_button": {
+    "category": "界面组件",
+    "hint": "试试保存、预览与重置，观察按钮的加载和禁用状态。保存只模拟等待 1.8 秒。",
+    "web": true
+  }
+}
