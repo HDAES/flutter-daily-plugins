@@ -1,4 +1,4 @@
-name: Flutter Daily Pages — Day 021 check
+name: Flutter Daily Pages
 on:
   push:
     branches: [main]
@@ -10,6 +10,19 @@ on:
       - 'pages/**'
       - '.github/workflows/flutter-pages.yml'
   workflow_dispatch:
+    inputs:
+      publish:
+        description: 'Publish after verification (main only)'
+        type: boolean
+        default: false
+      primary_only:
+        description: 'Check only Day 021 (never publishes)'
+        type: boolean
+        default: false
+      strict:
+        description: 'Fail even if a non-primary example fails'
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -22,13 +35,40 @@ jobs:
   build:
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-24.04
-    timeout-minutes: 30
+    timeout-minutes: 120
+    outputs:
+      ready: ${{ steps.publishable.outputs.ready }}
     permissions:
       contents: read
+      pages: read
     steps:
       - uses: actions/checkout@v6
         with:
           persist-credentials: false
+      - name: Check whether Pages is configured for GitHub Actions
+        id: settings
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          result="$RUNNER_TEMP/pages-settings.json"
+          status=$(curl -sS --retry 3 -o "$result" -w '%{http_code}' \
+            -H "Authorization: Bearer $GH_TOKEN" \
+            -H 'Accept: application/vnd.github+json' \
+            "$GITHUB_API_URL/repos/$GITHUB_REPOSITORY/pages")
+          if [[ "$status" == 200 ]] && [[ "$(jq -r '.build_type' "$result")" == workflow ]]; then
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          elif [[ "$status" == 404 || "$status" == 200 ]]; then
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "::error::Cannot read Pages settings (HTTP $status)"
+            exit 1
+          fi
+      - name: Read the Pages URL
+        if: steps.settings.outputs.ready == 'true'
+        id: pages
+        uses: actions/configure-pages@v5
       - uses: subosito/flutter-action@v2
         with:
           channel: stable
@@ -47,10 +87,19 @@ jobs:
         id: assemble
         env:
           PAGES_SCREENSHOTS: ${{ runner.temp }}/pages-screenshots
+          PAGES_READY: ${{ steps.settings.outputs.ready }}
+          BASE_PATH: ${{ steps.pages.outputs.base_path }}
+          PRIMARY_ONLY: ${{ inputs.primary_only }}
+          STRICT: ${{ inputs.strict }}
         shell: bash
         run: |
           set -euo pipefail
-          python -u pages/build.py --primary-only --out "$RUNNER_TEMP/flutter-pages" --base-path "/${GITHUB_REPOSITORY#*/}"
+          if [[ "$PAGES_READY" != true ]]; then BASE_PATH="/${GITHUB_REPOSITORY#*/}"; fi
+          echo "base=$BASE_PATH" >> "$GITHUB_OUTPUT"
+          args=(--out "$RUNNER_TEMP/flutter-pages" --base-path "$BASE_PATH")
+          if [[ "$PRIMARY_ONLY" == "true" ]]; then args+=(--primary-only); fi
+          if [[ "$STRICT" == "true" ]]; then args+=(--strict); fi
+          python -u pages/build.py "${args[@]}"
       - name: Keep viewport screenshots for review
         if: always()
         uses: actions/upload-artifact@v4
@@ -59,10 +108,51 @@ jobs:
           path: ${{ runner.temp }}/pages-screenshots/
           retention-days: 7
           if-no-files-found: ignore
-      - name: Save the Day 021 check build without deploying
-        uses: actions/upload-artifact@v4
+      - name: Upload the site only
+        uses: actions/upload-pages-artifact@v4
         with:
-          name: day021-pages-check
           path: ${{ steps.assemble.outputs.site }}
-          retention-days: 3
-          if-no-files-found: error
+
+      - name: Confirm the publishing source and path after the build
+        id: publishable
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BUILT_BASE: ${{ steps.assemble.outputs.base }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          result="$RUNNER_TEMP/pages-after.json"
+          status=$(curl -sS --retry 3 -o "$result" -w '%{http_code}' \
+            -H "Authorization: Bearer $GH_TOKEN" \
+            -H 'Accept: application/vnd.github+json' \
+            "$GITHUB_API_URL/repos/$GITHUB_REPOSITORY/pages")
+          if [[ "$status" == 200 ]] && [[ "$(jq -r '.build_type' "$result")" == workflow ]]; then
+            current=$(python -c 'import json, sys, urllib.parse as u; print(u.urlparse(json.load(open(sys.argv[1]))["html_url"]).path.rstrip("/"))' "$result")
+            if [[ "$current" != "${BUILT_BASE%/}" ]]; then
+              echo "::error::The configured Pages base changed during the build. Rebuild before publishing."
+              exit 1
+            fi
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          elif [[ "$status" == 404 || "$status" == 200 ]]; then
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+            echo "::warning::Pages is not configured for Actions. Build only."
+            echo "Deployment skipped. [Set the Pages source to GitHub Actions]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/settings/pages), then run with publish enabled." >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "::error::Cannot confirm Pages settings (HTTP $status)"
+            exit 1
+          fi
+
+  deploy:
+    if: needs.build.outputs.ready == 'true' && github.ref == 'refs/heads/main' && (github.event_name == 'push' || (inputs.publish && !inputs.primary_only))
+    needs: build
+    permissions:
+      pages: write
+      id-token: write
+    runs-on: ubuntu-24.04
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy verified artifact
+        id: deployment
+        uses: actions/deploy-pages@v4
