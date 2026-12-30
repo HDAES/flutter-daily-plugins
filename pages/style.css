@@ -63,7 +63,8 @@ article p{font-size:14px;line-height:1.72;color:var(--muted);margin-bottom:19px;
 .actions a:last-child{color:var(--blue)}
 .actions a:hover{text-decoration:underline}
 .actions small{font-size:13px;color:#586986;font-weight:400}
-footer{margin-top:36px!important;padding:24px 0 32px;border-top:1px solid var(--line);font-size:13px;color:var(--muted)}
+footer{margin-top:36px!important;padding:24px 0 32px;border-top:1px solid var(--line);font-size:13px;color:var(--muted);gap:12px;flex-wrap:wrap}
+.footer-links{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
 #empty{text-align:center;padding:60px 0}
 #clear{color:var(--blue);margin:14px}
 #viewer{position:fixed;inset:0;z-index:3;background:#f6f8fc;display:flex;flex-direction:column}

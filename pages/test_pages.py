@@ -30,6 +30,9 @@ class PagesTests(unittest.TestCase):
         rows = build.catalog(build.ROOT, self.repo, 'main')
         main = next(r for r in rows if r['id'] == '021')
         self.assertTrue(main['eligible'])
+        day22 = next(r for r in rows if r['id'] == '022')
+        self.assertTrue(day22['eligible'])
+        self.assertEqual(day22['category'], '界面组件')
         self.assertTrue(main['source'].endswith('/day021_app_button/lib'))
         self.assertIn('$FLUTTER_BASE_HREF', build.read(build.ROOT / 'ci/web-index.html'))
 

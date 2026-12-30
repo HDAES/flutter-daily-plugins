@@ -48,6 +48,8 @@ function link(url, label, glyph, external=true) {
 document.querySelectorAll('[data-i]').forEach(s=>s.innerHTML=icon(s.dataset.i));
 $('repo').href=repo;
 $('about').href=repo+'#readme';
+$('contribute').href=repo+'/blob/main/CONTRIBUTING.md';
+$('issues').href=repo+'/issues/new/choose';
 $('total').textContent=items.length;
 $('bar').style.width=Math.min(100,items.length)+'%';
 let category='全部', descending=true;
