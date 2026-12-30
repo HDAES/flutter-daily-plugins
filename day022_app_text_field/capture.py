@@ -38,13 +38,16 @@ with tempfile.TemporaryDirectory() as temp, sync_playwright() as p:
         def wait(identifier, timeout=15000):
             node(identifier).wait_for(state="attached", timeout=timeout)
 
-        def click(identifier, field=False):
-            wait(identifier)
-            box = node(identifier).bounding_box()
+        def click_locator(locator, field=False):
+            locator.wait_for(state="attached", timeout=15000)
+            box = locator.bounding_box()
             if not box or box["width"] <= 0 or box["height"] <= 0:
-                raise RuntimeError(f"Cannot locate {identifier}")
+                raise RuntimeError(f"Cannot locate {locator}")
             page.mouse.click(box["x"] + (min(80, box["width"]/2) if field else box["width"]/2),
                              box["y"] + (min(24, box["height"]/2) if field else box["height"]/2))
+
+        def click(identifier, field=False):
+            click_locator(node(identifier), field=field)
 
         editor_ready = """expected => {
             let editor = document.activeElement;
@@ -59,6 +62,34 @@ with tempfile.TemporaryDirectory() as temp, sync_playwright() as p:
             page.wait_for_function(editor_ready, arg="", timeout=5000)
             page.keyboard.type(value, delay=45)
             page.wait_for_function(editor_ready, arg=value, timeout=5000)
+
+        # Flutter Web can retain a semantics DOM identifier after the
+        # underlying IconButton changes its state. Locate the same action
+        # in either state and assert the real focused editor instead.
+        password_toggle = node("password-input-hidden").or_(
+            node("password-input-shown")).first
+        password_ready = """expected => {
+            let editor = document.activeElement;
+            while (editor?.shadowRoot?.activeElement) {
+                editor = editor.shadowRoot.activeElement;
+            }
+            if (!editor?.matches('input, textarea')) return false;
+            const security = getComputedStyle(editor).webkitTextSecurity;
+            const obscured = editor.type === 'password' ||
+                (!!security && security !== 'none');
+            return obscured === expected.obscured && editor.value === expected.value;
+        }"""
+
+        def assert_password(obscured):
+            click("password-input", field=True)
+            page.wait_for_function(password_ready,
+                                   arg={"obscured": obscured, "value": "Demo1234"},
+                                   timeout=10000)
+            page.mouse.move(5, 5)
+
+        def toggle_password(obscured):
+            click_locator(password_toggle)
+            assert_password(obscured)
 
         fps, frame = 12, 0
 
@@ -94,15 +125,11 @@ with tempfile.TemporaryDirectory() as temp, sync_playwright() as p:
         enter("name-input", "Flutter")
         wait("name-length-7")
         enter("password-input", "Demo1234")
-        wait("password-input-hidden")
+        assert_password(True)
         capture(0.6)
-        click("password-input-hidden")
-        wait("password-input-shown")
-        node("password-input-hidden").wait_for(state="detached")
+        toggle_password(False)
         capture(0.7)
-        click("password-input-shown")
-        wait("password-input-hidden")
-        node("password-input-shown").wait_for(state="detached")
+        toggle_password(True)
         click("submit-form")
         wait("form-valid")
         wait("submissions-1")
