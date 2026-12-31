@@ -47,6 +47,7 @@ Flutter Daily Plugins is a collection of standalone, runnable examples for Flutt
 | 020 | 全局国际化与多语言切换 / App localization | [Day 020](day020_localization/README.md) |
 | 021 | 通用按钮组件封装 / Reusable app button | [Day 021](day021_app_button/README.md) |
 | 022 | 通用输入框组件封装 / Reusable app text field | [Day 022](day022_app_text_field/README.md) |
+| 023 | 骨架屏加载效果 / Skeleton loading with shimmer | [Day 023](day023_skeleton_loading/README.md) |
 
 ## 快速开始 / Quick start
 
