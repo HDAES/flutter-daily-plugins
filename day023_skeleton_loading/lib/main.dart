@@ -127,16 +127,16 @@ class _ArticlesPageState extends State<ArticlesPage> {
               ),
               const SizedBox(height: 16),
               if (_loading)
-                const Semantics(
-                  key: ValueKey('loading'),
+                Semantics(
+                  key: const ValueKey('loading'),
                   identifier: 'state-loading',
-                  child: Text('Loading articles…'),
+                  child: const Text('Loading articles…'),
                 )
               else
-                const Semantics(
-                  key: ValueKey('ready'),
+                Semantics(
+                  key: const ValueKey('ready'),
                   identifier: 'state-ready',
-                  child: Text('Articles ready'),
+                  child: const Text('Articles ready'),
                 ),
               const SizedBox(height: 12),
               SkeletonLoader(
