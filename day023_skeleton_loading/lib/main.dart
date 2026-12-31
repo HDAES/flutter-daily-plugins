@@ -45,6 +45,11 @@ class _ArticlesPageState extends State<ArticlesPage> {
                 height: 88,
                 child: Card(
                   margin: EdgeInsets.zero,
+                  // Only the placeholder shapes should be opaque in the mask.
+                  color: skeleton ? Colors.transparent : null,
+                  surfaceTintColor: skeleton ? Colors.transparent : null,
+                  shadowColor: skeleton ? Colors.transparent : null,
+                  elevation: skeleton ? 0 : null,
                   child: Padding(
                     padding: const EdgeInsets.all(12),
                     child: Row(

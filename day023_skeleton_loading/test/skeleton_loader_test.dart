@@ -29,6 +29,7 @@ void main() {
     );
     final animation = tester.widget<AnimatedBuilder>(finder).listenable
         as Animation<double>;
+    await tester.pump();
     final before = animation.value;
     await tester.pump(const Duration(milliseconds: 300));
     expect(animation.value, isNot(before));
@@ -63,6 +64,7 @@ void main() {
     await tester.tap(find.text('Start loading'));
     await tester.pump();
     expect(find.byType(SkeletonBlock), findsNWidgets(9));
+    expect(tester.widget<Card>(cards.first).color, Colors.transparent);
     expect(find.text('Reusable components'), findsNothing);
     expect(tester.getRect(cards.first), initial);
     expect(find.byType(ShaderMask), findsOneWidget);
