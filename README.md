@@ -49,6 +49,7 @@ Flutter Daily Plugins is a collection of standalone, runnable examples for Flutt
 | 022 | 通用输入框组件封装 / Reusable app text field | [Day 022](day022_app_text_field/README.md) |
 | 023 | 骨架屏加载效果 / Skeleton loading with shimmer | [Day 023](day023_skeleton_loading/README.md) |
 | 024 | 通用确认弹窗封装 / Reusable confirmation dialog | [Day 024](day024_confirm_dialog/README.md) |
+| 025 | 通用底部选择弹窗 / Reusable bottom sheet | [Day 025](day025_bottom_sheet/README.md) |
 
 ## 快速开始 / Quick start
 
